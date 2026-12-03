@@ -748,11 +748,3 @@ GitHub: [7dipali8](https://github.com/7dipali8)
 
 Project repository:
 [serverless-document-intelligence](https://github.com/7dipali8/serverless-document-intelligence)
-
-------------------------------------------------------------------------
-
-**Note:** This README describes the intended architecture and
-development plan. Keep implementation status, diagrams, deployment
-instructions, and screenshots aligned with the code and AWS resources
-that have actually been deployed and tested.
-
