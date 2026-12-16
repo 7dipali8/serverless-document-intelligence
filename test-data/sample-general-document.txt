@@ -1,0 +1,10 @@
+Document Intelligence System - Test Document
+
+Document Type: General Business Document
+Document ID: TEST-001
+
+This document is created to test automated document processing.
+The system should extract this text, store document metadata,
+and publish a completion notification.
+
+Status: Ready for testing.

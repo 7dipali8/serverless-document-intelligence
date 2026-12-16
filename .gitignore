@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Build artifacts and Lambda packages
+build/
+dist/
+*.zip
+
+# Test and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+.aws/
+credentials
+secrets/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan*
+crash.log
+crash.*.log
+*.tfvars
+*.tfvars.json
+!*.example.tfvars
+
+# Temporary and backup files
+*.backup
+*.bak
+*.pre-rejection-catch
+
+# IDE and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
