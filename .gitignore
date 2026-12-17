@@ -25,6 +25,10 @@ htmlcov/
 .aws/
 credentials
 secrets/
+src/api/data/
+*.db
+*.db-wal
+*.db-shm
 
 # Terraform
 .terraform/
