@@ -1,0 +1,24 @@
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Sid": "ManageUploadHandlerPermission",
+            "Effect": "Allow",
+            "Action": [
+                "lambda:AddPermission",
+                "lambda:RemovePermission",
+                "lambda:GetPolicy"
+            ],
+            "Resource": "arn:aws:lambda:ap-south-1:220147487202:function:document-intelligence-upload-handler"
+        },
+        {
+            "Sid": "ManageDocumentBucketNotification",
+            "Effect": "Allow",
+            "Action": [
+                "s3:GetBucketNotification",
+                "s3:PutBucketNotification"
+            ],
+            "Resource": "arn:aws:s3:::document-intelligence-220147487202-8203c0cf"
+        }
+    ]
+}

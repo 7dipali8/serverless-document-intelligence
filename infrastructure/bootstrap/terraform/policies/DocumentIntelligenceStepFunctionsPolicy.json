@@ -1,0 +1,46 @@
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Sid": "InspectDocumentProcessingWorkflow",
+            "Effect": "Allow",
+            "Action": [
+                "states:ListExecutions",
+                "states:DescribeExecution",
+                "states:GetExecutionHistory"
+            ],
+            "Resource": [
+                "arn:aws:states:ap-south-1:220147487202:stateMachine:document-intelligence-processing",
+                "arn:aws:states:ap-south-1:220147487202:execution:document-intelligence-processing:*"
+            ]
+        },
+        {
+            "Sid": "InspectUploadHandlerLogs",
+            "Effect": "Allow",
+            "Action": [
+                "logs:FilterLogEvents",
+                "logs:DescribeLogStreams",
+                "logs:GetLogEvents"
+            ],
+            "Resource": [
+                "arn:aws:logs:ap-south-1:220147487202:log-group:/aws/lambda/document-intelligence-upload-handler:*"
+            ]
+        },
+        {
+            "Sid": "InspectStateMachineVersions",
+            "Effect": "Allow",
+            "Action": [
+                "states:ListStateMachineVersions"
+            ],
+            "Resource": "arn:aws:states:ap-south-1:220147487202:stateMachine:document-intelligence-processing"
+        },
+        {
+            "Sid": "InspectStateMachineTags",
+            "Effect": "Allow",
+            "Action": [
+                "states:ListTagsForResource"
+            ],
+            "Resource": "arn:aws:states:ap-south-1:220147487202:stateMachine:document-intelligence-processing"
+        }
+    ]
+}

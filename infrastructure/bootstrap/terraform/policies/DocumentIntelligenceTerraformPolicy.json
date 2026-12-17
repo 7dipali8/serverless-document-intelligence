@@ -1,0 +1,195 @@
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Sid": "S3BucketCreation",
+            "Effect": "Allow",
+            "Action": "s3:CreateBucket",
+            "Resource": "*"
+        },
+        {
+            "Sid": "S3DocumentBucketManagement",
+            "Effect": "Allow",
+            "Action": [
+                "s3:GetBucketLocation",
+                "s3:ListBucket",
+                "s3:GetBucketTagging",
+                "s3:PutBucketTagging",
+                "s3:GetBucketPublicAccessBlock",
+                "s3:PutBucketPublicAccessBlock",
+                "s3:GetEncryptionConfiguration",
+                "s3:PutEncryptionConfiguration",
+                "s3:GetLifecycleConfiguration",
+                "s3:PutLifecycleConfiguration",
+                "s3:GetBucketPolicy",
+                "s3:GetBucketCORS",
+                "s3:PutBucketCORS",
+                "s3:GetBucketWebsite",
+                "s3:PutBucketWebsite",
+                "s3:GetBucketVersioning",
+                "s3:PutBucketVersioning",
+                "s3:GetAccelerateConfiguration",
+                "s3:PutAccelerateConfiguration",
+                "s3:GetBucketRequestPayment",
+                "s3:GetBucketLogging",
+                "s3:GetBucketNotification",
+                "s3:GetReplicationConfiguration",
+                "s3:GetBucketObjectLockConfiguration",
+                "s3:GetBucketOwnershipControls",
+                "s3:GetBucketPolicyStatus"
+            ],
+            "Resource": "arn:aws:s3:::document-intelligence-220147487202-*"
+        },
+        {
+            "Sid": "DynamoDBManagement",
+            "Effect": "Allow",
+            "Action": [
+                "dynamodb:CreateTable",
+                "dynamodb:DescribeTable",
+                "dynamodb:UpdateTable",
+                "dynamodb:DeleteTable",
+                "dynamodb:TagResource",
+                "dynamodb:UntagResource",
+                "dynamodb:ListTagsOfResource",
+                "dynamodb:DescribeContinuousBackups",
+                "dynamodb:DescribeTimeToLive"
+            ],
+            "Resource": "arn:aws:dynamodb:ap-south-1:220147487202:table/DocumentIntelligenceDocuments"
+        },
+        {
+            "Sid": "SQSManagement",
+            "Effect": "Allow",
+            "Action": [
+                "sqs:CreateQueue",
+                "sqs:GetQueueAttributes",
+                "sqs:SetQueueAttributes",
+                "sqs:DeleteQueue",
+                "sqs:TagQueue",
+                "sqs:UntagQueue",
+                "sqs:ListQueueTags"
+            ],
+            "Resource": [
+                "arn:aws:sqs:ap-south-1:220147487202:document-intelligence-processing",
+                "arn:aws:sqs:ap-south-1:220147487202:document-intelligence-dlq"
+            ]
+        },
+        {
+            "Sid": "SQSListQueues",
+            "Effect": "Allow",
+            "Action": "sqs:ListQueues",
+            "Resource": "*"
+        },
+        {
+            "Sid": "SNSManagement",
+            "Effect": "Allow",
+            "Action": [
+                "sns:CreateTopic",
+                "sns:GetTopicAttributes",
+                "sns:SetTopicAttributes",
+                "sns:DeleteTopic",
+                "sns:TagResource",
+                "sns:UntagResource",
+                "sns:ListTagsForResource"
+            ],
+            "Resource": "arn:aws:sns:ap-south-1:220147487202:document-intelligence-notifications"
+        },
+        {
+            "Sid": "SNSListTopics",
+            "Effect": "Allow",
+            "Action": "sns:ListTopics",
+            "Resource": "*"
+        },
+        {
+            "Sid": "AccountIdentity",
+            "Effect": "Allow",
+            "Action": "sts:GetCallerIdentity",
+            "Resource": "*"
+        },
+        {
+            "Sid": "S3ListAllBuckets",
+            "Effect": "Allow",
+            "Action": "s3:ListAllMyBuckets",
+            "Resource": "*"
+        },
+        {
+            "Sid": "DynamoDBListTables",
+            "Effect": "Allow",
+            "Action": "dynamodb:ListTables",
+            "Resource": "*"
+        },
+        {
+            "Sid": "S3BucketAclRead",
+            "Effect": "Allow",
+            "Action": "s3:GetBucketAcl",
+            "Resource": "arn:aws:s3:::document-intelligence-220147487202-*"
+        },
+        {
+            "Sid": "InspectEC2Role",
+            "Effect": "Allow",
+            "Action": [
+                "iam:GetRole",
+                "iam:ListRolePolicies",
+                "iam:GetRolePolicy"
+            ],
+            "Resource": "arn:aws:iam::220147487202:role/DocumentIntelligenceEC2Role"
+        },
+        {
+            "Sid": "LambdaExecutionRoleManagement",
+            "Effect": "Allow",
+            "Action": [
+                "iam:CreateRole",
+                "iam:GetRole",
+                "iam:DeleteRole",
+                "iam:TagRole",
+                "iam:UntagRole",
+                "iam:PutRolePolicy",
+                "iam:GetRolePolicy",
+                "iam:DeleteRolePolicy",
+                "iam:ListRolePolicies",
+                "iam:ListAttachedRolePolicies",
+                "iam:AttachRolePolicy",
+                "iam:DetachRolePolicy"
+            ],
+            "Resource": "arn:aws:iam::220147487202:role/document-intelligence-lambda-execution"
+        },
+        {
+            "Sid": "LambdaExecutionRolePass",
+            "Effect": "Allow",
+            "Action": "iam:PassRole",
+            "Resource": "arn:aws:iam::220147487202:role/document-intelligence-lambda-execution",
+            "Condition": {
+                "StringEquals": {
+                    "iam:PassedToService": "lambda.amazonaws.com"
+                }
+            }
+        },
+        {
+            "Sid": "InspectStepFunctionsExecutionRole",
+            "Effect": "Allow",
+            "Action": [
+                "iam:GetRole",
+                "iam:ListRolePolicies",
+                "iam:GetRolePolicy",
+                "iam:ListAttachedRolePolicies"
+            ],
+            "Resource": "arn:aws:iam::220147487202:role/document-intelligence-step-functions-execution"
+        },
+        {
+            "Sid": "ManageDocumentValidatorLambda",
+            "Effect": "Allow",
+            "Action": [
+                "lambda:CreateFunction",
+                "lambda:GetFunction",
+                "lambda:GetFunctionConfiguration",
+                "lambda:ListVersionsByFunction",
+                "lambda:GetFunctionCodeSigningConfig",
+                "lambda:TagResource",
+                "lambda:UntagResource",
+                "lambda:ListTags",
+                "lambda:UpdateFunctionCode",
+                "lambda:UpdateFunctionConfiguration"
+            ],
+            "Resource": "arn:aws:lambda:ap-south-1:220147487202:function:document-intelligence-validator"
+        }
+    ]
+}
