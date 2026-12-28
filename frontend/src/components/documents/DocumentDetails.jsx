@@ -103,7 +103,6 @@ export function DocumentDetailsView({ doc }) {
   const infoRows = [
     { label: "Document Name", value: filename },
     { label: "Document ID", value: doc.document_id || "—", mono: true },
-    { label: "Account Owner", value: doc.user_id || "—", mono: true },
     { label: "File Type", value: doc.content_type || ext || "—" },
     { label: "File Size", value: formatBytes(doc.file_size) },
     { label: "Upload Date", value: formatTimestamp(doc.created_at) },
@@ -164,7 +163,7 @@ export function DocumentDetailsView({ doc }) {
             <p className="card-subtitle">
               {doc.shared_by
                 ? `Shared with you by ${doc.shared_by} (${doc.access_role || "viewer"})`
-                : `Private Workspace Document • Owner: ${doc.user_id}`}
+                : "Private workspace document"}
             </p>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>

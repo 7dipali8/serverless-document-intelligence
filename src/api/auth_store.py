@@ -160,6 +160,9 @@ class AuthAndShareStore:
                     ON document_shares(document_id);
                 """
             )
+            conn.execute(
+                "UPDATE document_shares SET permission = 'viewer' WHERE permission = 'editor'"
+            )
 
     @staticmethod
     def _public_user(row: sqlite3.Row) -> dict[str, Any]:
@@ -270,37 +273,58 @@ class AuthAndShareStore:
         return f"{signing_input}.{_b64url_encode(sig)}", TOKEN_TTL_SECONDS
 
     def verify_token(self, token: str) -> dict[str, Any] | None:
-        try:
-            header_b64, payload_b64, sig_b64 = token.split(".", 2)
-        except ValueError:
+        if not isinstance(token, str) or len(token) > 8192:
             return None
 
-        signing_input = f"{header_b64}.{payload_b64}"
-        expected_sig = hmac.new(
-            self._secret_key.encode("utf-8"),
-            signing_input.encode("ascii"),
-            hashlib.sha256,
-        ).digest()
         try:
+            header_b64, payload_b64, sig_b64 = token.split(".")
+            signing_input = f"{header_b64}.{payload_b64}"
+
+            expected_sig = hmac.new(
+                self._secret_key.encode("utf-8"),
+                signing_input.encode("ascii"),
+                hashlib.sha256,
+            ).digest()
             supplied_sig = _b64url_decode(sig_b64)
-        except Exception:
-            return None
 
-        if not hmac.compare_digest(expected_sig, supplied_sig):
-            return None
+            if not hmac.compare_digest(expected_sig, supplied_sig):
+                return None
 
-        try:
+            header = json.loads(_b64url_decode(header_b64).decode("utf-8"))
             payload = json.loads(_b64url_decode(payload_b64).decode("utf-8"))
+        except (ValueError, TypeError, UnicodeError, json.JSONDecodeError):
+            return None
         except Exception:
+            return None
+
+        if not isinstance(header, dict):
+            return None
+        if header.get("alg") != "HS256" or header.get("typ") != "JWT":
+            return None
+
+        if not isinstance(payload, dict):
             return None
 
         now = int(time.time())
-        if not isinstance(payload.get("exp"), int) or payload["exp"] <= now:
-            return None
-
+        issued_at = payload.get("iat")
+        expires_at = payload.get("exp")
         jti = payload.get("jti")
         user_id = payload.get("sub")
-        if not jti or not user_id:
+        email = payload.get("email")
+
+        if type(issued_at) is not int or type(expires_at) is not int:
+            return None
+        if issued_at > now + 60 or expires_at <= now:
+            return None
+        if expires_at <= issued_at:
+            return None
+        if expires_at - issued_at > TOKEN_TTL_SECONDS:
+            return None
+        if not isinstance(jti, str) or not jti or len(jti) > 128:
+            return None
+        if not isinstance(user_id, str) or not user_id or len(user_id) > 128:
+            return None
+        if not isinstance(email, str) or not email or len(email) > 254:
             return None
 
         with self._connect() as conn:
@@ -313,10 +337,10 @@ class AuthAndShareStore:
                 return None
 
         user = self.get_user_by_id(user_id)
-        if user is None:
+        if user is None or user["email"] != email:
             return None
 
-        return {**user, "jti": jti, "exp": payload["exp"]}
+        return {**user, "jti": jti, "exp": expires_at}
 
     def revoke_token(self, jti: str, expires_at: int) -> None:
         with self._connect() as conn:

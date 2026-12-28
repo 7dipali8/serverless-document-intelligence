@@ -127,12 +127,12 @@ class PresignRequest(BaseModel):
 
 class ShareCreateRequest(BaseModel):
     recipient_email: str = Field(min_length=3, max_length=254)
-    permission: Literal["viewer", "editor"] = "viewer"
+    permission: Literal["viewer"] = "viewer"
     expires_at: str | None = None
 
 
 class ShareUpdateRequest(BaseModel):
-    permission: Literal["viewer", "editor"] | None = None
+    permission: Literal["viewer"] | None = None
     expires_at: str | None = None
     clear_expiry: bool = False
 
@@ -178,11 +178,20 @@ def register(request: RegisterRequest):
 
 @app.post("/api/auth/login")
 def login(request: LoginRequest):
+    existing_user = auth_store.get_user_by_email(request.email)
+
+    if existing_user is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="You don't have an account yet. Please create an account first.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
     user = auth_store.authenticate_user(request.email, request.password)
     if user is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid email address or password.",
+            detail="Incorrect password. Please try again.",
             headers={"WWW-Authenticate": "Bearer"},
         )
 

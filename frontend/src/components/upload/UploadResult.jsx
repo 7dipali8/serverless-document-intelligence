@@ -51,22 +51,6 @@ export function UploadResult({
           }}
         >
           <div style={{ fontSize: 11, color: "var(--text-muted)", fontWeight: 650 }}>
-            UPLOAD REFERENCE
-          </div>
-          <code style={{ fontSize: 12, wordBreak: "break-all" }}>
-            {presignData.object_key}
-          </code>
-        </div>
-
-        <div
-          style={{
-            padding: 10,
-            borderRadius: 8,
-            background: "var(--bg-surface-subtle)",
-            border: "1px solid var(--border-color)",
-          }}
-        >
-          <div style={{ fontSize: 11, color: "var(--text-muted)", fontWeight: 650 }}>
             CONTENT TYPE
           </div>
           <div style={{ fontSize: 13, fontWeight: 600 }}>

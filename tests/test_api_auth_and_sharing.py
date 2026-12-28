@@ -115,9 +115,21 @@ class TestApiAuthAndSharing(unittest.TestCase):
             401,
         )
 
-        # Wrong password rejected
+        # Unregistered email must prompt the user to create an account
+        missing = self._login("newuser@example.com", "SomePassword123!")
+        self.assertEqual(missing.status_code, 401)
+        self.assertEqual(
+            missing.json()["detail"],
+            "You don't have an account yet. Please create an account first.",
+        )
+
+        # Registered email with incorrect password must show a specific message
         bad = self._login("alice@example.com", "WrongPass!")
         self.assertEqual(bad.status_code, 401)
+        self.assertEqual(
+            bad.json()["detail"],
+            "Incorrect password. Please try again.",
+        )
 
         # Valid login returns bearer token and user identity
         ok = self._login("alice@example.com", "StrongPass123!")
@@ -251,14 +263,13 @@ class TestApiAuthAndSharing(unittest.TestCase):
             404,
         )
 
-        # Alice upgrades Bob to editor
+        # Editor permission is not offered because document editing is not implemented.
         patch_res = self.client.patch(
             f"/api/documents/{doc_id}/shares/{bob_reg['user_id']}",
             headers=alice_headers,
             json={"permission": "editor"},
         )
-        self.assertEqual(patch_res.status_code, 200)
-        self.assertEqual(patch_res.json()["permission"], "editor")
+        self.assertEqual(patch_res.status_code, 422)
 
         # Alice revokes Bob's access -> Bob loses access immediately
         del_res = self.client.delete(

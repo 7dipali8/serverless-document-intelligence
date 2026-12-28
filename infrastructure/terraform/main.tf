@@ -184,3 +184,22 @@ resource "aws_iam_role_policy" "lambda_logging" {
 output "lambda_execution_role_arn" {
   value = aws_iam_role.lambda_execution.arn
 }
+
+# Allow the deployed frontend to upload documents directly to S3
+resource "aws_s3_bucket_cors_configuration" "documents" {
+  bucket = aws_s3_bucket.documents.id
+
+  cors_rule {
+    allowed_headers = ["*"]
+    allowed_methods = ["PUT", "GET", "HEAD"]
+    allowed_origins = [
+      "http://43.205.129.235",
+      "http://nextdevopsprohub.cloud",
+      "http://www.nextdevopsprohub.cloud",
+      "https://nextdevopsprohub.cloud",
+      "https://www.nextdevopsprohub.cloud"
+    ]
+    expose_headers  = ["ETag"]
+    max_age_seconds = 3000
+  }
+}

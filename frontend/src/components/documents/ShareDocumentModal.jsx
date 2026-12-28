@@ -10,7 +10,6 @@ import {
   listDocumentShares,
   revokeDocumentShare,
   shareDocument,
-  updateDocumentShare,
 } from "../../api/shares";
 import { useAuth } from "../../hooks/useAuth";
 import { extractFilename, formatTimestamp } from "../../utils/documentUtils";
@@ -43,7 +42,6 @@ export function ShareDocumentModal({
 }) {
   const { authHeader } = useAuth();
   const [recipientEmail, setRecipientEmail] = useState("");
-  const [permission, setPermission] = useState("viewer");
   const [expiryPreset, setExpiryPreset] = useState("7d");
   const [customExpiryDate, setCustomExpiryDate] = useState("");
 
@@ -99,7 +97,7 @@ export function ShareDocumentModal({
         docId,
         {
           recipientEmail: recipientEmail.trim().toLowerCase(),
-          permission,
+          permission: "viewer",
           expiresAt,
         },
         authHeader
@@ -112,26 +110,6 @@ export function ShareDocumentModal({
       setError(err?.message || "Unable to share this document.");
     } finally {
       setSubmitting(false);
-    }
-  };
-
-  const handlePermissionChange = async (recipientUserId, nextPerm) => {
-    setActionId(recipientUserId);
-    setError("");
-    setSuccess("");
-    try {
-      await updateDocumentShare(
-        docId,
-        recipientUserId,
-        { permission: nextPerm },
-        authHeader
-      );
-      await loadShares();
-      if (onSharesChanged) onSharesChanged();
-    } catch (err) {
-      setError(err?.message || "Unable to update permission.");
-    } finally {
-      setActionId(null);
     }
   };
 
@@ -184,21 +162,13 @@ export function ShareDocumentModal({
           <div className="equal-two-col">
             <div>
               <label
-                htmlFor="share-permission"
                 style={{ display: "block", fontSize: 12.5, fontWeight: 600, marginBottom: 6 }}
               >
                 Permission Level
               </label>
-              <select
-                id="share-permission"
-                className="select"
-                value={permission}
-                onChange={(e) => setPermission(e.target.value)}
-                disabled={submitting}
-              >
-                <option value="viewer">Viewer (Read & export extracted text)</option>
-                <option value="editor">Editor (Collaborator read/edit access)</option>
-              </select>
+              <div className="input" aria-label="Viewer permission">
+                Viewer — can view and export extracted text
+              </div>
             </div>
 
             <div>
@@ -343,22 +313,7 @@ export function ShareDocumentModal({
                     </div>
 
                     <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                      <select
-                        className="select"
-                        style={{ width: 110, height: 30, fontSize: 12 }}
-                        value={share.permission}
-                        disabled={busy}
-                        aria-label={`Permission for ${share.recipient_email}`}
-                        onChange={(e) =>
-                          handlePermissionChange(
-                            share.recipient_user_id,
-                            e.target.value
-                          )
-                        }
-                      >
-                        <option value="viewer">Viewer</option>
-                        <option value="editor">Editor</option>
-                      </select>
+                      <span className="badge badge-neutral">Viewer</span>
 
                       <Button
                         variant="danger"
